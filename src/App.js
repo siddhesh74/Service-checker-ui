@@ -86,12 +86,12 @@ const AppLayout = ({ children, user, onLogout }) => {
           <h1>Service Management Dashboard</h1>
         </div>
         <div className="nav-menu">
-          <button 
+          {/* <button 
             className={isActive('/dashboard') ? 'nav-btn active' : 'nav-btn'}
             onClick={() => navigate('/dashboard')}
           >
             📊 Dashboard
-          </button>
+          </button> */}
         </div>
         <div className="nav-user">
           <span className="user-name">Welcome, {user?.name || 'User'}</span>

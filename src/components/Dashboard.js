@@ -58,8 +58,6 @@ const Dashboard = () => {
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <h1>Dashboard</h1>
-        <p>Welcome back! Here's what's happening with your business today.</p>
         <div className="dashboard-tabs">
           <button 
             onClick={() => setActiveTab('overview')}

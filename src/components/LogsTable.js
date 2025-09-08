@@ -36,6 +36,9 @@ const LogsTable = () => {
       // Reset to page 1 when filters change
       setPagination(prev => ({ ...prev, page: 1 }));
       fetchLogs();
+    } else {
+      // For test data, apply filters immediately when they change
+      applyFilters();
     }
   }, [filters]);
 
@@ -43,8 +46,9 @@ const LogsTable = () => {
     if (useTestData) {
       applyFilters();
     } else {
-      // For real API data, filtering is done server-side
-      setFilteredLogs(logs);
+      // For real API data, apply client-side filtering as fallback
+      // in case server-side filtering doesn't work properly
+      applyClientSideFiltering();
     }
   }, [logs, filters, useTestData]);
 
@@ -231,6 +235,39 @@ const LogsTable = () => {
     setFilteredLogs(filtered);
   };
 
+  const applyClientSideFiltering = () => {
+    // Apply client-side filtering for real API data as fallback
+    let filtered = [...logs];
+
+    if (filters.startDate) {
+      const startDate = new Date(filters.startDate);
+      startDate.setHours(0, 0, 0, 0);
+      filtered = filtered.filter(log => 
+        new Date(log.createdAt || log.timestamp) >= startDate
+      );
+    }
+
+    if (filters.endDate) {
+      const endDate = new Date(filters.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      filtered = filtered.filter(log => 
+        new Date(log.createdAt || log.timestamp) <= endDate
+      );
+    }
+
+    if (filters.serviceType) {
+      filtered = filtered.filter(log => {
+        const serviceType = log.serviceType || extractServiceFromEndpoint(log.endpoint);
+        return serviceType === filters.serviceType;
+      });
+    }
+
+    // Sort by creation date (newest first)
+    filtered.sort((a, b) => new Date(b.createdAt || b.timestamp) - new Date(a.createdAt || a.timestamp));
+
+    setFilteredLogs(filtered);
+  };
+
   const extractServiceFromEndpoint = (endpoint) => {
     if (!endpoint) return 'unknown';
     if (endpoint.includes('/pincode')) return 'pincode';
@@ -311,7 +348,7 @@ const LogsTable = () => {
   };
   
   const getDisplayData = () => {
-    return useTestData ? filteredLogs : logs;
+    return filteredLogs;
   };
 
   const getStatusBadge = (status) => {
